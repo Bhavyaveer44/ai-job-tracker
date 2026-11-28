@@ -3,6 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import {LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,PieChart, Pie, Cell, Legend} from 'recharts';
 import { getAnalytics, getJobs } from '../api/jobs';
 import { useAuth } from '../context/AuthContext';
+import ActivityHeatmap from '../components/ActivityHeatmap/ActivityHeatmap';
 
 const PIE_COLORS = ['#6366f1', '#8b5cf6', '#a78bfa', '#c4b5fd'];
 
@@ -259,6 +260,8 @@ export default function Analytics() {
         }}>
           Analytics
         </h2>
+
+        <ActivityHeatmap jobs={jobs} />
 
         {!data || data.total === 0 ? (
           <div style={{

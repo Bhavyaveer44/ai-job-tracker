@@ -1,0 +1,156 @@
+.activity-card {
+  margin-bottom: 24px;
+  padding: 24px 28px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(10px);
+}
+
+.activity-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.activity-header h3 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.activity-summary {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 13px;
+}
+
+.activity-summary strong {
+  color: #a5b4fc;
+  font-weight: 700;
+}
+
+.activity-stats {
+  display: flex;
+  gap: 24px;
+}
+
+.activity-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.activity-stats strong {
+  color: #fff;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.activity-stats span {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 11px;
+}
+
+.activity-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+.activity-calendar {
+  width: max-content;
+}
+
+.activity-months,
+.activity-grid {
+  display: grid;
+  grid-auto-columns: 12px;
+  grid-auto-flow: column;
+  column-gap: 4px;
+}
+
+.activity-months {
+  height: 18px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 10px;
+}
+
+.activity-grid-wrap {
+  display: flex;
+  gap: 8px;
+}
+
+.activity-weekdays {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  row-gap: 4px;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 9px;
+  line-height: 12px;
+}
+
+.activity-grid {
+  grid-template-rows: repeat(1, 1fr);
+}
+
+.activity-week {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  row-gap: 4px;
+}
+
+.activity-cell {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 3px;
+  box-sizing: border-box;
+}
+
+.activity-cell-empty {
+  visibility: hidden;
+}
+
+.activity-legend {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 10px;
+}
+
+.activity-legend .activity-cell {
+  width: 11px;
+  height: 11px;
+}
+
+@media (max-width: 600px) {
+  .activity-card {
+    padding: 20px 16px;
+  }
+
+  .activity-header {
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .activity-stats {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 28px;
+  }
+
+  .activity-stats div {
+    align-items: flex-start;
+  }
+}
