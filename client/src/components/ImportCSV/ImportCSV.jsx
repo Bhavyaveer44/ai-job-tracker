@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react';
 import Papa from 'papaparse';
-import { createJob } from '../../api/jobs';
+import { createJob, getJobs } from '../../api/jobs';
+import { isAlreadyTracked, parseAppliedDate } from '../../utils/applications';
 
 const REQUIRED_COLUMNS = ['company', 'role'];
-const KNOWN_COLUMNS = ['company', 'role', 'status', 'salary_range', 'notes'];
+const KNOWN_COLUMNS = ['company', 'role', 'status', 'applied_date', 'source', 'link', 'salary_range', 'notes'];
 const VALID_STATUSES = ['applied', 'interview', 'offer', 'rejected'];
 
 const STEPS = {
@@ -23,6 +24,7 @@ export default function ImportCSV({ onClose, onImportDone }) {
   const [progress, setProgress] = useState(0);
   const [errors, setErrors] = useState([]);
   const [imported, setImported] = useState(0);
+  const [skipped, setSkipped] = useState(0);
   const [dragOver, setDragOver] = useState(false);
   const [fileName, setFileName] = useState('');
   const fileRef = useRef();
@@ -46,6 +48,9 @@ export default function ImportCSV({ onClose, onImportDone }) {
           else if (lower.includes('status')) autoMap[col] = 'status';
           else if (lower.includes('salary') || lower.includes('pay') || lower.includes('compensation') || lower.includes('ctc')) autoMap[col] = 'salary_range';
           else if (lower.includes('note')) autoMap[col] = 'notes';
+          else if (lower === 'date' || /appl.*(date|\bon\b|_at)|date.*appl/.test(lower)) autoMap[col] = 'applied_at';
+          else if (lower.includes('source') || lower.includes('platform')) autoMap[col] = 'source';
+          else if (lower.includes('link') || lower.includes('url')) autoMap[col] = 'source_url';
           else autoMap[col] = 'notes_extra'; // unmapped → notes
         });
         setMapping(autoMap);
@@ -110,8 +115,12 @@ export default function ImportCSV({ onClose, onImportDone }) {
       }
       else if (field === 'salary_range') job.salary_range = val;
       else if (field === 'notes') job.notes = val;
-      else if (field === 'notes_extra') {
-        // unmapped columns go into notes as "Column: value"
+      else if (field === 'source') job.source = val;
+      else if (field === 'applied_at' && parseAppliedDate(val)) job.applied_at = parseAppliedDate(val);
+      else if (field === 'source_url' && /^https?:\/\//i.test(val)) job.source_url = val;
+      else if (['notes_extra', 'applied_at', 'source_url'].includes(field)) {
+        // unmapped columns, and dates or links that cannot be read, go into
+        // notes as "Column: value" so nothing is lost
         extraParts.push(`${csvCol}: ${val}`);
       }
       else if (field === 'skip') {
@@ -133,13 +142,27 @@ export default function ImportCSV({ onClose, onImportDone }) {
     const allJobs = rawData.map(row => buildJob(row))
       .filter(j => j.company && j.role);
 
+    let tracked;
+    try {
+      tracked = await getJobs();
+    } catch {
+      setErrors(['Could not check your board for duplicates, so nothing was imported. Please try again.']);
+      setStep(STEPS.MAP);
+      return;
+    }
+
     let successCount = 0;
+    let skippedCount = 0;
     const importErrors = [];
 
     for (let i = 0; i < allJobs.length; i++) {
       try {
-        await createJob(allJobs[i]);
-        successCount++;
+        if (isAlreadyTracked(allJobs[i], tracked)) {
+          skippedCount++;
+        } else {
+          tracked.push(await createJob(allJobs[i]));
+          successCount++;
+        }
       } catch {
         importErrors.push(`Row ${i + 2}: failed to import ${allJobs[i].company} — ${allJobs[i].role}`);
       }
@@ -147,6 +170,7 @@ export default function ImportCSV({ onClose, onImportDone }) {
     }
 
     setImported(successCount);
+    setSkipped(skippedCount);
     setErrors(importErrors);
     setStep(STEPS.DONE);
     if (successCount > 0) onImportDone();
@@ -156,6 +180,9 @@ export default function ImportCSV({ onClose, onImportDone }) {
     { value: 'company', label: 'Company' },
     { value: 'role', label: 'Role / Job title' },
     { value: 'status', label: 'Status' },
+    { value: 'applied_at', label: 'Date applied' },
+    { value: 'source', label: 'Source (LinkedIn, Indeed…)' },
+    { value: 'source_url', label: 'Link' },
     { value: 'salary_range', label: 'Salary range' },
     { value: 'notes', label: 'Notes' },
     { value: 'notes_extra', label: 'Add to notes (extra data)' },
@@ -323,7 +350,7 @@ export default function ImportCSV({ onClose, onImportDone }) {
                 Recommended column names for auto-mapping:
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {['company', 'role', 'status', 'salary_range', 'notes'].map(col => (
+                {KNOWN_COLUMNS.map(col => (
                   <span key={col} style={{
                     fontSize: 12,
                     padding: '4px 10px',
@@ -504,6 +531,9 @@ export default function ImportCSV({ onClose, onImportDone }) {
                       </span>
                     </div>
                     <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+                      {job.applied_at && (
+                        <span style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.5)' }}>Applied {job.applied_at.slice(0, 10)}{job.source ? ` via ${job.source}` : ''}</span>
+                      )}
                       {job.salary_range && (
                         <span style={{ fontSize: 12, color: 'rgba(255, 255, 255, 0.5)' }}>💰 {job.salary_range}</span>
                       )}
@@ -605,11 +635,14 @@ export default function ImportCSV({ onClose, onImportDone }) {
             </div>
             <p style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700, color: '#fff' }}>
               {imported > 0 ? `${imported} jobs imported!` : 'Nothing was imported'}
+              {skipped > 0 && ` ${skipped} already on your board.`}
             </p>
             <p style={{ margin: '0 0 24px', fontSize: 14, color: 'rgba(255, 255, 255, 0.5)', lineHeight: 1.5 }}>
               {imported > 0
                 ? 'Your board has been updated. You can edit any job from the board.'
-                : 'Check that your file has company and role columns.'}
+                : skipped > 0
+                  ? 'Rows with the same company, role and applied date were skipped.'
+                  : 'Check that your file has company and role columns.'}
             </p>
 
             {errors.length > 0 && (

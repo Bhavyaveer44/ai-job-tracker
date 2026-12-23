@@ -24,6 +24,7 @@ function AppRoutes() {
       <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
       <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
       <Route path="/" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
+      <Route path="/discover" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
       <Route path="/analytics" element={<PrivateRoute><Analytics /></PrivateRoute>} />
       <Route path="/resume-agent" element={<PrivateRoute><ResumeAgent /></PrivateRoute>} />
       <Route path="/resume-vault" element={<PrivateRoute><ResumeVault /></PrivateRoute>} />

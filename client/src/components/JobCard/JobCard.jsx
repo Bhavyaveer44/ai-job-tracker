@@ -10,6 +10,8 @@ const STATUS_COLORS = {
   rejected:  { bg: 'rgba(196, 181, 253, 0.15)', text: '#c4b5fd', border: 'rgba(196, 181, 253, 0.3)' },
 };
 
+const isEmailLink = url => url.startsWith('https://mail.google.com/');
+
 export default function JobCard({ job, onDelete, onUpdate }) {
   const [showEdit, setShowEdit] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
@@ -200,6 +202,25 @@ export default function JobCard({ job, onDelete, onUpdate }) {
           <div style={{flex: 1, textAlign: 'left'}}>
             <p style={{ margin: 0, fontWeight: 600, fontSize: 15, color: '#fff' }}>{job.role}</p>
             <p style={{ margin: '4px 0 10px', fontSize: 13, color: 'rgba(255, 255, 255, 0.5)' }}>{job.company}</p>
+            {job.source && (
+              <p style={{ margin: '-4px 0 10px', fontSize: 11, color: 'rgba(255, 255, 255, 0.45)' }}>
+                Applied via {job.source}
+                {job.source_url && (
+                  <>
+                    {' · '}
+                    <a
+                      href={job.source_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={event => event.stopPropagation()}
+                      style={{ color: '#a5b4fc' }}
+                    >
+                      {isEmailLink(job.source_url) ? 'Confirmation email' : 'Original listing'}
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
           </div>
           <button
             onClick={handleDelete}
@@ -292,6 +313,25 @@ export default function JobCard({ job, onDelete, onUpdate }) {
                   fontSize: 14,
                   color: 'rgba(255, 255, 255, 0.5)'
                 }}>{job.company}</p>
+                {job.source && (
+                  <p style={{ margin: '6px 0 0', fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>
+                    Applied via {job.source}
+                    {job.source_url && (
+                      <>
+                        {' · '}
+                        <a
+                          href={job.source_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={event => event.stopPropagation()}
+                          style={{ color: '#a5b4fc' }}
+                        >
+                          {isEmailLink(job.source_url) ? 'Confirmation email' : 'Original listing'}
+                        </a>
+                      </>
+                    )}
+                  </p>
+                )}
               </div>
               <button
                 onClick={() => setShowEdit(false)}

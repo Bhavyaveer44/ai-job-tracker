@@ -4,6 +4,9 @@ const supabase = require('../db/supabase');
 
 const router= express.Router();
 
+//the day the user applied, or the day the job was added when that is unknown
+const appliedDate= job => job.applied_at || job.created_at;
+
 //all routes below are protected
 router.use(authMiddleware);
 
@@ -16,12 +19,17 @@ router.get('/',async(req,res) => {
         .order('created_at',{ascending: false});
 
     if(error) return res.status(500).json({error: error.message});
-    res.json(data);
+    res.json(data.sort((a,b) => new Date(appliedDate(b)) - new Date(appliedDate(a))));
 });
 
 //POST create new job
 router.post('/',async(req,res) =>{
-    const {company,role,status,job_description,skills_required,salary_range,notes}= req.body;
+    const {company,role,status,job_description,skills_required,salary_range,notes,applied_at,source,source_url}= req.body;
+
+    if(applied_at && Number.isNaN(Date.parse(applied_at)))
+        return res.status(400).json({error: 'applied_at must be a valid date'});
+    if(source_url && !/^https?:\/\//i.test(source_url))
+        return res.status(400).json({error: 'source_url must be a web link'});
 
     const {data,error}= await supabase
         .from('jobs')
@@ -29,11 +37,14 @@ router.post('/',async(req,res) =>{
             user_id: req.userId,
             company,
             role,
-            status: status || applied,
+            status: status || 'applied',
             job_description,
             skills_required,
             salary_range,
             notes,
+            applied_at: applied_at || null,
+            source: source || null,
+            source_url: source_url || null,
         })
         .select()
         .single();
@@ -86,7 +97,7 @@ router.get('/analytics', async (req, res) => {
 
     const appsByDate = last30.map(date => ({
       date: date.slice(5),
-      count: jobs.filter(j => j.created_at?.split('T')[0] === date).length,
+      count: jobs.filter(j => appliedDate(j)?.split('T')[0] === date).length,
     }));
 
     // status breakdown

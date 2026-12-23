@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer,PieChart, Pie, Cell, Legend} from 'recharts';
+import { appliedDate } from '../utils/applications';
 import { getAnalytics, getJobs } from '../api/jobs';
 import { useAuth } from '../context/AuthContext';
 import ActivityHeatmap from '../components/ActivityHeatmap/ActivityHeatmap';
@@ -109,7 +110,7 @@ export default function Analytics() {
         setData(analytics);
         // sort jobs by date descending for timeline
         const sorted = [...allJobs].sort(
-          (a, b) => new Date(b.created_at) - new Date(a.created_at)
+          (a, b) => new Date(appliedDate(b)) - new Date(appliedDate(a))
         );
         setJobs(sorted);
       })
@@ -403,7 +404,7 @@ export default function Analytics() {
                         fontVariantNumeric: 'tabular-nums',
                         fontWeight: 500
                       }}>
-                        {formatDate(job.created_at)}
+                        {formatDate(appliedDate(job))}
                       </span>
                       <div style={{
                         width: 10,
