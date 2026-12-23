@@ -21,6 +21,12 @@ app.use('/api/auth', authRoutes);
 const jobRoutes = require('./routes/jobs');
 app.use('/api/jobs', jobRoutes);
 
+const discoveryRoutes = require('./routes/discovery');
+app.use('/api/discovery', discoveryRoutes);
+
+const gmailSyncRoutes = require('./routes/gmailSync');
+app.use('/api/gmail-sync', gmailSyncRoutes);
+
 const aiRoutes = require('./routes/ai');
 app.use('/api/ai', aiRoutes);
 

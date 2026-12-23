@@ -1,3 +1,4 @@
+import { appliedDate } from '../../utils/applications';
 import './ActivityHeatmap.css';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -18,7 +19,7 @@ function getActivity(jobs) {
   const activityByDate = new Map();
 
   jobs.forEach((job) => {
-    const dateKey = job.created_at?.slice(0, 10);
+    const dateKey = appliedDate(job)?.slice(0, 10);
     if (dateKey) {
       activityByDate.set(dateKey, (activityByDate.get(dateKey) || 0) + 1);
     }

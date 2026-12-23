@@ -11,6 +11,8 @@ import { getJobs, updateJob } from '../../api/jobs';
 import JobCard from '../JobCard/JobCard';
 import AddJobModal from '../AddJobModal/AddJobModal';
 import ImportCSV from '../ImportCSV/ImportCSV';
+import GmailSync from '../GmailSync/GmailSync';
+import { useAuth } from '../../context/AuthContext';
 
 const COLUMNS = [
   {
@@ -84,6 +86,8 @@ export default function Board() {
 
   const [showModal, setShowModal] = useState(false);
   const [showImport, setShowImport] = useState(false);
+  const [showGmailSync, setShowGmailSync] = useState(false);
+  const { isDemo } = useAuth();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -377,6 +381,24 @@ export default function Board() {
             </button>
           )}
 
+          {!isDemo && (
+            <button
+              onClick={() => setShowGmailSync(true)}
+              style={{
+                padding: '10px 20px',
+                borderRadius: 10,
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                background: 'transparent',
+                color: 'rgba(255, 255, 255, 0.7)',
+                cursor: 'pointer',
+                fontSize: 14,
+                fontWeight: 500
+              }}
+            >
+              Track from Gmail
+            </button>
+          )}
+
           <button
             onClick={() => setShowImport(true)}
             style={{
@@ -637,6 +659,10 @@ export default function Board() {
           onClose={() => setShowModal(false)}
           onJobAdded={handleJobAdded}
         />
+      )}
+
+      {showGmailSync && (
+        <GmailSync onClose={() => setShowGmailSync(false)} />
       )}
 
       {/* Import CSV Modal */}

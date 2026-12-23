@@ -1,6 +1,7 @@
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Board from '../components/Board/Board';
+import JobDiscovery from './JobDiscovery';
 
 export default function Dashboard() {
   const { user, logout, isDemo } = useAuth();
@@ -45,6 +46,7 @@ export default function Dashboard() {
           <nav style={{ display: 'flex', gap: 4 }}>
             {[
               { label: 'Board', path: '/' },
+              { label: 'Discover', path: '/discover' },
               { label: 'Analytics', path: '/analytics' },
               { label: 'Resume Agent', path: '/resume-agent' },
               { label: 'Resume Vault', path: '/resume-vault' },
@@ -177,7 +179,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <Board />
+      {location.pathname === '/discover' ? <JobDiscovery /> : <Board />}
     </div>
   );
 }
